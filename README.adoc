@@ -135,13 +135,17 @@ listing.
 
 include::https://raw.githubusercontent.com/spring-guides/getting-started-macros/main/spring-boot-application-new-path.adoc[]
 
-The {EnableAsync}[`@EnableAsync`] annotation switches on Spring's ability to run `@Async`
-methods in a background thread pool. This class also customizes the `Executor` by defining
-a new bean. Here, the method is named `taskExecutor`, since this is the
-{EnableAsyncJavadoc}[specific method name for which Spring searches]. In our case, we want
-to limit the number of concurrent threads to two and limit the size of the queue to 500.
-There are {Executor}[many more things you can tune]. If you do not define an `Executor`
-bean, Spring uses `ThreadPoolTaskExecutor`.
+The {EnableAsync}[`@EnableAsync`] annotation enables asynchronous execution of
+`@Async` methods. This example defines a `ThreadPoolTaskExecutor` bean named
+`taskExecutor` with two threads and a queue capacity of 500.
+There are {Executor}[many more things you can tune].
+
+Without a custom executor, Spring Boot normally auto-configures a `ThreadPoolTaskExecutor`.
+With virtual threads enabled on Java 21 or later, it uses a `SimpleAsyncTaskExecutor`
+backed by virtual threads instead. In a plain Spring Framework application,
+{EnableAsyncJavadoc}[`@EnableAsync`] looks for a unique `TaskExecutor` bean or an
+`Executor` bean named `taskExecutor`. If neither is available, it falls back to a
+`SimpleAsyncTaskExecutor`.
 
 There is also a {runner}[`CommandLineRunner`] that injects the `GitHubLookupService` and
 calls that service three times to demonstrate the method is executed asynchronously.
